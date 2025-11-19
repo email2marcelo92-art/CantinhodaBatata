@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>batata</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monte Sua Batata Perfeita - Delivery</title>
+    
+
+<script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Configurações globais do Tailwind */
+        :root {
+            --primary-color: #3B82F6; /* Azul Moderno (Acento) */
+            --secondary-color: #1E293B; /* Azul Escuro/Chumbo (Textos/Headers) */
+            --action-green: #10B981; /* Verde para botões de ação */
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7fa;
+            scroll-behavior: smooth;
+        }
+        /* Estilo da Sacola (fixa no canto) */
+        #sacola {
+            transition: transform 0.3s ease-out, opacity 0.3s ease-out;
+        }
+        /* Estilo para cartões de opção */
+        .option-card {
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+        }
+        .option-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        /* Classe de seleção (Destaca o item escolhido) */
+        .selected {
+            border: 3px solid var(--primary-color) !important;
+            background-color: #E0F2FE; /* Cor mais clara para indicar seleção */
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+            font-weight: 700;
+        }
+
+        /* Mobile: Ocupa quase a largura total */
+        @media (max-width: 768px) {
+            #sacola {
+                width: 96%;
+                left: 2%;
+                right: 2%;
+                bottom: 12px;
+                transform: translateY(100%); /* Esconde completamente no mobile */
+            }
+            #sacola.visible {
+                transform: translateY(0); /* Mostra */
+            }
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': 'var(--primary-color)',
+                        'secondary': 'var(--secondary-color)',
+                        'action-green': 'var(--action-green)', 
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body>
+
+    <!-- Layout Principal -->
+    <div id="main-content" class="min-h-screen">
+        <!-- Banner - Adicionado ID e botão de alteração -->
+        <div id="main-banner" 
+             class="w-full h-48 bg-cover bg-center relative" 
+             style="background-image: url('https://placehold.co/1200x400/1E293B/fff?text=Crie+Sua+Batata+Recheada'); background-position: center 50%;">
+            <div class="w-full h-full bg-black bg-opacity-50 flex items-center justify-center relative">
+                <h1 class="text-3xl sm:text-4xl font-extrabold text-white tracking-wider text-shadow-lg text-center">
+                    🥔 CRIE SUA BATATA PERFEITA! 🥔
+                </h1>
+                
+                <!-- Botão para Alterar o Banner -->
+                <button onclick="document.getElementById('file-input-banner').click()" 
+                        class="absolute top-2 right-2 text-white text-xs font-semibold bg-black bg-opacity-40 hover:bg-opacity-60 p-2 rounded-lg transition duration-200">
+                    Alterar Banner
+                </button>
+                
+                <!-- Input de arquivo escondido para o Banner -->
+                <input type="file" 
+                       id="file-input-banner" 
+                       accept="image/*" 
+                       class="hidden" 
+                       onchange="previewBanner(event)">
+            </div>
+        </div>
+
+        <!-- Cabeçalho (Infos da Loja) -->
+        <div class="flex items-start justify-start p-4 md:p-6 bg-white shadow-xl -mt-10 mx-4 md:mx-auto max-w-4xl rounded-xl z-10 relative">
+            
+            <!-- Bloco do Logo (Esquerda) -->
+            <div class="flex-shrink-0 mr-4">
+                <div id="logo-container" 
+                     class="w-20 h-20 bg-primary rounded-xl flex items-center justify-center text-white font-bold text-sm shadow-lg border-2 border-white overflow-hidden cursor-pointer" 
+                     onclick="document.getElementById('file-input-logo').click()">
+                    
+                    <img id="logo-img" 
+                         src="https://placehold.co/80x80/293d4c/fff?text=Logo" 
+                         alt="Logo do Restaurante" 
+                         class="w-full h-full object-cover">
+                </div>
+                
+                <!-- Input de arquivo escondido para o Logo -->
+                <input type="file" 
+                       id="file-input-logo" 
+                       accept="image/*" 
+                       class="hidden" 
+                       onchange="previewLogo(event)">
+            </div>
+            
+            <!-- Bloco de Informações da Loja (Direita), agora centralizado -->
+            <div class="text-center flex-1 min-w-0 flex flex-col justify-center"> 
+                <div class="text-2xl font-extrabold text-secondary leading-tight">Cantinho Gourmet da Batata</div>
+                <div class="mt-1 text-sm text-gray-600 truncate">
+                    Rua Exemplo, 123 - Bairro
+                </div>
+                <div class="mt-1 text-sm font-medium text-gray-700">
+                    Entrega: 30–40 min | Retirada: 15–20 min
+                </div>
+                <div class="mt-1 text-sm">
+                    <span id="status-loja" class="font-bold text-red-500">Funcionamento: Fechado</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- MONTAGEM DA BATATA (Passos) -->
+        <div class="max-w-4xl mx-auto p-4 md:p-6 space-y-10 mt-6">
+            
+            <!-- 1. ESCOLHA O TAMANHO -->
+            <section id="tamanho-step" class="bg-white p-6 rounded-xl shadow-lg">
+                <h2 class="text-2xl font-bold text-secondary border-b border-gray-200 pb-3 mb-4 flex items-center">
+                    <span class="bg-primary text-white text-sm font-extrabold px-3 py-1 rounded-full mr-3">1</span>
+                    📏 ESCOLHA O TAMANHO (A base da sua delícia)
+                </h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="option-card tamanho-option p-4 border-2 border-gray-200 rounded-xl flex justify-between items-center" 
+                         data-tipo="tamanho" data-nome="Média" data-preco="30.00">
+                        <div>
+                            <div class="text-lg font-bold">Média</div>
+                            <div class="text-sm text-gray-500">Perfeita para um apetite moderado.</div>
+                        </div>
+                        <div class="text-xl font-extrabold text-primary">R$30,00</div>
+                    </div>
+                    <div class="option-card tamanho-option p-4 border-2 border-gray-200 rounded-xl flex justify-between items-center" 
+                         data-tipo="tamanho" data-nome="Grande" data-preco="40.00">
+                        <div>
+                            <div class="text-lg font-bold">Grande</div>
+                            <div class="text-sm text-gray-500">Para quem quer satisfação máxima.</div>
+                        </div>
+                        <div class="text-xl font-extrabold text-primary">R$40,00</div>
+                    </div>
+                </div>
+                <p id="tamanho-status" class="mt-3 text-sm font-semibold text-gray-500 italic">Selecione o tamanho.</p>
+            </section>
+
+            <!-- 2. ESCOLHA 1 PROTEÍNA -->
+            <section id="proteina-step" class="bg-white p-6 rounded-xl shadow-lg">
+                <h2 class="text-2xl font-bold text-secondary border-b border-gray-200 pb-3 mb-4 flex items-center">
+                    <span class="bg-primary text-white text-sm font-extrabold px-3 py-1 rounded-full mr-3">2</span>
+                    🥩 ESCOLHA 1 PROTEÍNA (O coração do recheio)
+                </h2>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="option-card proteina-option p-4 border-2 border-gray-200 rounded-xl text-center"
+                         data-tipo="proteina" data-nome="Carne Desfiada" data-preco="0.00">
+                        <div class="text-lg font-bold">Carne Desfiada</div>
+                        <div class="text-sm text-gray-500">+ R$0,00</div>
+                    </div>
+                    <div class="option-card proteina-option p-4 border-2 border-gray-200 rounded-xl text-center"
+                         data-tipo="proteina" data-nome="Frango Desfiado" data-preco="0.00">
+                        <div class="text-lg font-bold">Frango Desfiado</div>
+                        <div class="text-sm text-gray-500">+ R$0,00</div>
+                    </div>
+                    <div class="option-card proteina-option p-4 border-2 border-gray-200 rounded-xl text-center"
+                         data-tipo="proteina" data-nome="Calabresa" data-preco="0.00">
+                        <div class="text-lg font-bold">Calabresa</div>
+                        <div class="text-sm text-gray-500">+ R$0,00</div>
+                    </div>
+                </div>
+                <p id="proteina-status" class="mt-3 text-sm font-semibold text-red-500 italic">Escolha exatamente 1 opção.</p>
+            </section>
+
+            <!-- 3. ESCOLHA 2 TIPOS DE QUEIJO (Máximo 2) -->
+            <section id="queijo-step" class="bg-white p-6 rounded-xl shadow-lg">
+                <h2 class="text-2xl font-bold text-secondary border-b border-gray-200 pb-3 mb-4 flex items-center">
+                    <span class="bg-primary text-white text-sm font-extrabold px-3 py-1 rounded-full mr-3">3</span>
+                    🧀 ESCOLHA 2 TIPOS DE QUEIJO (Máx. 2)
+                </h2>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="option-card queijo-option p-4 border-2 border-gray-200 rounded-xl text-center"
+                         data-tipo="queijo" data-nome="Mussarela" data-preco="0.00">
+                        <div class="text-lg font-bold">Mussarela</div>
+                        <div class="text-sm text-gray-500">Padrão</div>
+                    </div>
+                    <div class="option-card queijo-option p-4 border-2 border-gray-200 rounded-xl text-center"
+                         data-tipo="queijo" data-nome="Catupiry" data-preco="0.00">
+                        <div class="text-lg font-bold">Catupiry</div>
+                        <div class="text-sm text-gray-500">Original</div>
+                    </div>
+                    <div class="option-card queijo-option p-4 border-2 border-gray-200 rounded-xl text-center"
+                         data-tipo="queijo" data-nome="Cheddar" data-preco="0.00">
+                        <div class="text-lg font-bold">Cheddar</div>
+                        <div class="text-sm text-gray-500">Cremoso</div>
+                    </div>
+                </div>
+                <p id="queijo-status" class="mt-3 text-sm font-semibold text-red-500 italic">Escolha 1 ou 2 tipos de queijo.</p>
+            </section>
+
+            <!-- 4. ESCOLHA 5 INGREDIENTES (Máximo 5) -->
+            <section id="ingredientes-step" class="bg-white p-6 rounded-xl shadow-lg">
+                <h2 class="text-2xl font-bold text-secondary border-b border-gray-200 pb-3 mb-4 flex items-center">
+                    <span class="bg-primary text-white text-sm font-extrabold px-3 py-1 rounded-full mr-3">4</span>
+                    🌶️ ESCOLHA 5 INGREDIENTES (Máx. 5)
+                </h2>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                    <!-- Opções de Ingredientes -->
+                    <div class="option-card ingrediente-option p-3 border-2 border-gray-200 rounded-xl text-center" data-tipo="ingrediente" data-nome="Presunto" data-preco="0.00">Presunto</div>
+                    <div class="option-card ingrediente-option p-3 border-2 border-gray-200 rounded-xl text-center" data-tipo="ingrediente" data-nome="Azeitona" data-preco="0.00">Azeitona</div>
+                    <div class="option-card ingrediente-option p-3 border-2 border-gray-200 rounded-xl text-center" data-tipo="ingrediente" data-nome="Bacon" data-preco="0.00">Bacon</div>
+                    <div class="option-card ingrediente-option p-3 border-2 border-gray-200 rounded-xl text-center" data-tipo="ingrediente" data-nome="Orégano" data-preco="0.00">Orégano</div>
+                    <div class="option-card ingrediente-option p-3 border-2 border-gray-200 rounded-xl text-center" data-tipo="ingrediente" data-nome="Linguiça Defumada" data-preco="0.00">Linguiça Defumada</div>
+                    <div class="option-card ingrediente-option p-3 border-2 border-gray-200 rounded-xl text-center" data-tipo="ingrediente" data-nome="Queijo Ralado" data-preco="0.00">Queijo Ralado</div>
+                    <div class="option-card ingrediente-option p-3 border-2 border-gray-200 rounded-xl text-center" data-tipo="ingrediente" data-nome="Alho Torrado" data-preco="0.00">Alho Torrado</div>
+                    <div class="option-card ingrediente-option p-3 border-2 border-gray-200 rounded-xl text-center" data-tipo="ingrediente" data-nome="Milho" data-preco="0.00">Milho</div>
+                </div>
+                <p id="ingrediente-status" class="mt-3 text-sm font-semibold text-red-500 italic">Escolha exatamente 5 ingredientes.</p>
+            </section>
+
+            <!-- RESUMO E BOTÃO FINAL -->
+            <section id="resumo-step" class="bg-white p-6 rounded-xl shadow-lg border-t-4 border-primary">
+                <h2 class="text-2xl font-bold text-secondary mb-4">Resumo da Sua Batata</h2>
+                <div id="resumo-detalhes" class="text-gray-700 space-y-2 mb-4">
+                    <!-- Detalhes da batata serão injetados aqui -->
+                    <p class="font-semibold text-red-500">Selecione todas as opções obrigatórias para ver o resumo.</p>
+                </div>
+                <div id="resumo-preco" class="text-3xl font-extrabold text-primary mb-6 text-right">
+                    Total: R$0,00
+                </div>
+
+                <button id="add-to-cart-btn" class="w-full bg-gray-400 text-white font-bold p-4 rounded-lg text-xl transition duration-300 cursor-not-allowed" disabled>
+                    Adicionar ao Pedido
+                </button>
+            </section>
+        </div>
+    </div>
+    
+    <!-- NOVO FOOTER DE CRÉDITOS -->
+    <div class="w-full text-center text-xs text-gray-500 py-4">
+        Desenvolvido por Link360
+    </div>
+
+    <!-- FOOTER para dar espaço no final do conteúdo -->
+    <div class="h-32 w-full"></div>
+
+
+    <!-- SACOLA (Meu Pedido) - Fixo no canto inferior direito -->
+    <div id="sacola" class="fixed bottom-4 right-4 md:w-80 bg-white rounded-xl shadow-2xl z-50 transform translate-y-full md:translate-y-0 opacity-0 md:opacity-100">
+        <div id="sacola-header" class="bg-primary text-white p-3 font-extrabold text-center rounded-t-xl text-lg cursor-pointer md:cursor-default" onclick="toggleSacola()">
+            Meu Pedido <span id="sacola-contador" class="bg-white text-primary rounded-full px-2 ml-2 text-sm">0</span>
+        </div>
+        <!-- Conteúdo da sacola: visível apenas no desktop ou quando o usuário clicar no mobile -->
+        <div id="sacola-content" class="md:block hidden"> 
+            <div id="sacola-itens" class="max-h-60 overflow-y-auto p-4 text-sm space-y-3">
+                <p class="text-center text-gray-500 italic">Sua sacola está vazia.</p>
+            </div>
+            <div id="sacola-total" class="border-t border-gray-200 p-4 font-bold text-right text-xl text-secondary">Total: R$0,00</div>
+            <button id="continuar-btn" class="bg-secondary text-white font-bold p-3 w-full rounded-b-xl hover:bg-gray-700 transition duration-300">
+                Continuar para Envio
+            </button>
+        </div>
+    </div>
+    
+    <!-- PÁGINA DE FORMULÁRIO (finalizar pedido) - Absoluta/Overlay -->
+    <div id="form-page" class="hidden fixed inset-0 z-[100] bg-gray-900 bg-opacity-80 flex items-center justify-center p-4">
+        <div class="bg-white p-6 sm:p-10 max-w-lg w-full rounded-xl shadow-2xl animate-in fade-in zoom-in-50">
+            <h2 class="text-3xl font-bold text-secondary mb-6 text-center">Finalizar Pedido</h2>
+            
+            <form id="order-form" class="space-y-4">
+                <label for="nome" class="font-semibold text-gray-700 block text-left">Seu Nome:</label>
+                <input type="text" id="nome" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary">
+                
+                <label for="telefone" class="font-semibold text-gray-700 block text-left">Telefone (WhatsApp):</label>
+                <input type="tel" id="telefone" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary" placeholder="(XX) XXXXX-XXXX">
+                
+                <label for="endereco" class="font-semibold text-gray-700 block text-left">Endereço Completo:</label>
+                <input type="text" id="endereco" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary" placeholder="Rua, Número, Bairro, Complemento">
+                
+                <button id="enviar-btn" type="submit" class="bg-action-green text-white font-bold p-3 w-full rounded-lg text-lg hover:bg-green-600 transition duration-300 shadow-md mt-6">
+                    Enviar Pedido por WhatsApp
+                </button>
+                <button id="voltar-btn" type="button" class="bg-gray-200 text-secondary font-semibold p-3 w-full rounded-lg hover:bg-gray-300 transition duration-300">
+                    &larr; Voltar ao Menu
+                </button>
+            </form>
+        </div>
+    </div>
+
+
+    <script>
+        (function() {
+            // --- ESTADO GLOBAL ---
+            const sacola = [];
+            let isMobileSacolaOpen = false;
+            let currentPotato = {
+                tamanho: null,
+                proteina: null,
+                queijos: [], // Máximo 2
+                ingredientes: [], // Máximo 5
+                basePrice: 0,
+                id: crypto.randomUUID() 
+            };
+            
+            // --- CONFIGURAÇÕES E LIMITES ---
+            const MAX_QUEIJOS = 2;
+            const MAX_INGREDIENTES = 5;
+            const TELEFONE_DESTINO = '5547997253582'; // Seu número de WhatsApp
+
+            // --- ELEMENTOS DOM ---
+            const SAC_EL = document.getElementById("sacola");
+            const SAC_CONTENT_EL = document.getElementById("sacola-content");
+            const ITENS_DIV = document.getElementById("sacola-itens");
+            const TOTAL_DIV = document.getElementById("sacola-total");
+            const CONTADOR = document.getElementById("sacola-contador");
+            const FORM_PAGE = document.getElementById("form-page");
+            const CONTINUAR_BTN = document.getElementById("continuar-btn");
+            const VOLTAR_BTN = document.getElementById("voltar-btn");
+            const ORDER_FORM = document.getElementById("order-form");
+            const ADD_TO_CART_BTN = document.getElementById("add-to-cart-btn");
+            const RESUMO_DETALHES = document.getElementById("resumo-detalhes");
+            const RESUMO_PRECO = document.getElementById("resumo-preco");
+
+
+            // --- LÓGICA DE SELEÇÃO DE OPÇÕES (Tamanho, Proteína, Queijos, Ingredientes) ---
+
+            document.querySelectorAll(".option-card").forEach(card => {
+                card.addEventListener('click', () => handleSelection(card));
+            });
+
+            function handleSelection(card) {
+                const tipo = card.dataset.tipo;
+                const nome = card.dataset.nome;
+                const preco = parseFloat(card.dataset.preco);
+                
+                const isSelected = card.classList.contains('selected');
+
+                if (tipo === 'tamanho' || tipo === 'proteina') {
+                    // Seleção Única
+                    document.querySelectorAll(`.${tipo}-option`).forEach(c => c.classList.remove('selected'));
+                    if (!isSelected) {
+                        card.classList.add('selected');
+                        if (tipo === 'tamanho') {
+                            currentPotato.tamanho = nome;
+                            currentPotato.basePrice = preco;
+                        } else {
+                            currentPotato.proteina = nome;
+                        }
+                    } else {
+                        // Deselecionar
+                        if (tipo === 'tamanho') {
+                            currentPotato.tamanho = null;
+                            currentPotato.basePrice = 0;
+                        } else {
+                            currentPotato.proteina = null;
+                        }
+                    }
+                } else if (tipo === 'queijo') {
+                    // Seleção Múltipla (Queijo)
+                    if (isSelected) {
+                        card.classList.remove('selected');
+                        currentPotato.queijos = currentPotato.queijos.filter(item => item !== nome);
+                    } else if (currentPotato.queijos.length < MAX_QUEIJOS) {
+                        card.classList.add('selected');
+                        currentPotato.queijos.push(nome);
+                    } else {
+                        alertModal(`Máximo de ${MAX_QUEIJOS} queijos permitidos.`);
+                        return;
+                    }
+                } else if (tipo === 'ingrediente') {
+                    // Seleção Múltipla (Ingredientes)
+                    if (isSelected) {
+                        card.classList.remove('selected');
+                        currentPotato.ingredientes = currentPotato.ingredientes.filter(item => item !== nome);
+                    } else if (currentPotato.ingredientes.length < MAX_INGREDIENTES) {
+                        card.classList.add('selected');
+                        currentPotato.ingredientes.push(nome);
+                    } else {
+                        alertModal(`Máximo de ${MAX_INGREDIENTES} ingredientes permitidos.`);
+                        return;
+                    }
+                }
+                
+                updateMontadorStatus();
+            }
+
+            // --- FUNÇÃO DE STATUS E VALIDAÇÃO ---
+            function updateMontadorStatus() {
+                let isComplete = true;
+                
+                // Validação de todos os passos
+                isComplete &= validateStep('tamanho', currentPotato.tamanho, 1, 1, "Selecione o tamanho.");
+                isComplete &= validateStep('proteina', currentPotato.proteina, 1, 1, "Escolha exatamente 1 opção.");
+                isComplete &= validateStep('queijo', currentPotato.queijos, 1, MAX_QUEIJOS, `Escolha 1 ou ${MAX_QUEIJOS} tipos de queijo.`);
+                isComplete &= validateStep('ingrediente', currentPotato.ingredientes, MAX_INGREDIENTES, MAX_INGREDIENTES, `Escolha exatamente ${MAX_INGREDIENTES} ingredientes.`);
+                
+                // Resumo
+                updateResumo(isComplete);
+            }
+
+            // Função auxiliar de validação (para evitar repetição de código)
+            function validateStep(type, value, min, max, errorMessage) {
+                const statusEl = document.getElementById(`${type}-status`);
+                let count = Array.isArray(value) ? value.length : (value ? 1 : 0);
+                
+                let isValid = count >= min && count <= max;
+
+                if (!isValid) {
+                    statusEl.textContent = errorMessage;
+                    statusEl.classList.replace('text-green-600', 'text-red-500');
+                    return false;
+                } else {
+                    let successMessage = '';
+                    if (type === 'tamanho') successMessage = `Tamanho selecionado: ${value}.`;
+                    if (type === 'proteina') successMessage = `Proteína selecionada: ${value}.`;
+                    if (type === 'queijo') successMessage = `Queijos selecionados: ${count} de ${MAX_QUEIJOS}.`;
+                    if (type === 'ingrediente') successMessage = `${count} ingredientes selecionados!`;
+                    
+                    statusEl.textContent = successMessage;
+                    statusEl.classList.replace('text-red-500', 'text-green-600');
+                    return true;
+                }
+            }
+
+
+            function updateResumo(isComplete) {
+                const finalPrice = currentPotato.basePrice;
+
+                if (!isComplete) {
+                    RESUMO_DETALHES.innerHTML = '<p class="font-semibold text-red-500">Selecione todas as opções obrigatórias para ver o resumo.</p>';
+                    RESUMO_PRECO.textContent = `Total: R$${finalPrice.toFixed(2).replace('.', ',')}`;
+                    ADD_TO_CART_BTN.disabled = true;
+                    ADD_TO_CART_BTN.textContent = 'Adicionar ao Pedido';
+                    ADD_TO_CART_BTN.classList.replace('bg-action-green', 'bg-gray-400');
+                    ADD_TO_CART_BTN.classList.add('cursor-not-allowed');
+                } else {
+                    RESUMO_DETALHES.innerHTML = `
+                        <p class="font-bold">Batata ${currentPotato.tamanho} (R$${currentPotato.basePrice.toFixed(2).replace('.', ',')})</p>
+                        <p><span class="font-semibold">Proteína:</span> ${currentPotato.proteina}</p>
+                        <p><span class="font-semibold">Queijos (${currentPotato.queijos.length}):</span> ${currentPotato.queijos.join(', ')}</p>
+                        <p><span class="font-semibold">Ingredientes (${currentPotato.ingredientes.length}):</span> ${currentPotato.ingredientes.join(', ')}</p>
+                    `;
+                    RESUMO_PRECO.textContent = `Total: R$${finalPrice.toFixed(2).replace('.', ',')}`;
+                    ADD_TO_CART_BTN.disabled = false;
+                    ADD_TO_CART_BTN.textContent = `Adicionar Batata ao Pedido - R$${finalPrice.toFixed(2).replace('.', ',')}`;
+                    ADD_TO_CART_BTN.classList.replace('bg-gray-400', 'bg-action-green');
+                    ADD_TO_CART_BTN.classList.remove('cursor-not-allowed');
+                }
+            }
+
+            // --- LÓGICA DA SACOLA ---
+
+            ADD_TO_CART_BTN.addEventListener("click", () => {
+                if (!ADD_TO_CART_BTN.disabled) {
+                    // Adiciona uma cópia profunda do objeto atual
+                    const newPotato = {
+                        ...currentPotato,
+                        id: crypto.randomUUID(),
+                        nome: `Batata ${currentPotato.tamanho} c/ ${currentPotato.proteina}`, 
+                        preco: currentPotato.basePrice,
+                        qtd: 1, 
+                    };
+                    sacola.push(newPotato);
+                    resetMontador();
+                    atualizarSacola();
+                    alertModal("Batata adicionada ao pedido!");
+                }
+            });
+
+            function resetMontador() {
+                // Limpa o estado
+                currentPotato = {
+                    tamanho: null,
+                    proteina: null,
+                    queijos: [],
+                    ingredientes: [],
+                    basePrice: 0,
+                    id: crypto.randomUUID() 
+                };
+                
+                // Limpa a seleção visual
+                document.querySelectorAll(".option-card").forEach(c => c.classList.remove('selected'));
+
+                // Re-atualiza o status 
+                updateMontadorStatus();
+            }
+
+            window.removerItem = function(id) {
+                const index = sacola.findIndex(p => p.id === id);
+                if (index !== -1) {
+                    sacola.splice(index, 1);
+                }
+                atualizarSacola();
+            };
+
+            function atualizarSacola() {
+                ITENS_DIV.innerHTML = "";
+                let total = 0;
+                let totalItens = 0;
+
+                if (sacola.length === 0) {
+                    ITENS_DIV.innerHTML = `<p class="text-center text-gray-500 italic">Sua sacola está vazia.</p>`;
+                    // Esconde a sacola no mobile quando vazia
+                    SAC_EL.classList.remove('visible');
+                    SAC_EL.classList.add('opacity-0');
+                    SAC_EL.classList.add('translate-y-full');
+
+                } else {
+                    // Mostra a sacola
+                    SAC_EL.classList.add('visible');
+                    SAC_EL.classList.remove('opacity-0');
+                    SAC_EL.classList.remove('translate-y-full');
+                    
+                    sacola.forEach((item, index) => {
+                        const subtotal = item.basePrice * item.qtd; 
+                        total += subtotal;
+                        totalItens += item.qtd;
+                        
+                        const div = document.createElement("div");
+                        div.className = "item-linha flex justify-between items-start border-b border-gray-100 pb-2 pt-2";
+                        
+                        const resumoQueijos = item.queijos.join(', ');
+                        const resumoIngredientes = item.ingredientes.join(', ');
+
+                        div.innerHTML = `
+                            <div class="flex-1 min-w-0">
+                                <span class="block font-bold text-secondary">${item.nome}</span>
+                                <span class="block text-xs text-gray-600 truncate">Queijos: ${resumoQueijos}</span>
+                                <span class="block text-xs text-gray-600 truncate">Ingred.: ${resumoIngredientes}</span>
+                            </div>
+                            <div class="flex items-center space-x-2 flex-shrink-0">
+                                <span class="text-primary font-semibold">R$${subtotal.toFixed(2).replace(".", ",")}</span>
+                                <button type="button" onclick="removerItem('${item.id}')" class="text-sm px-2 py-1 text-white bg-primary hover:bg-red-600 rounded-lg transition" title="Remover Batata">
+                                    X
+                                </button>
+                            </div>
+                        `;
+                        ITENS_DIV.appendChild(div);
+                    });
+                }
+                
+                CONTADOR.textContent = totalItens;
+                TOTAL_DIV.textContent = `Total: R$${total.toFixed(2).replace(".", ",")}`;
+            }
+
+            // --- LÓGICA DE CHECKOUT E WHATSAPP ---
+
+            CONTINUAR_BTN.addEventListener("click", () => {
+                if (sacola.length === 0) {
+                    console.error("A sacola está vazia.");
+                    alertModal("Por favor, monte e adicione pelo menos uma batata antes de continuar.");
+                    return;
+                }
+                document.getElementById('main-content').classList.add('hidden');
+                SAC_EL.classList.add('hidden');
+                FORM_PAGE.classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+
+            VOLTAR_BTN.addEventListener("click", () => {
+                document.getElementById('main-content').classList.remove('hidden');
+                SAC_EL.classList.remove('hidden');
+                FORM_PAGE.classList.add('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+
+            ORDER_FORM.addEventListener("submit", (e) => {
+                e.preventDefault();
+                
+                const nomeCliente = document.getElementById("nome").value.trim();
+                const telefone = document.getElementById("telefone").value.trim();
+                const endereco = document.getElementById("endereco").value.trim();
+
+                if (!nomeCliente || !telefone || !endereco) {
+                    alertModal("Por favor, preencha todos os campos obrigatórios.");
+                    return;
+                }
+
+                // Cria a mensagem formatada para o WhatsApp
+                let msg = `*NOVO PEDIDO - Batata Gourmet*%0A%0A`;
+                
+                msg += `*ITENS DO PEDIDO:*%0A`;
+                
+                sacola.forEach((item, index) => {
+                    const subtotal = item.basePrice * item.qtd;
+                    msg += `*${index + 1}. Batata ${item.tamanho}* (R$${subtotal.toFixed(2).replace(".", ",")})%0A`;
+                    msg += `  - Proteína: ${item.proteina}%0A`;
+                    msg += `  - Queijos: ${item.queijos.join(', ')}%0A`;
+                    msg += `  - Ingredientes: ${item.ingredientes.join(', ')}%0A`;
+                });
+                
+                const total = sacola.reduce((acc, i) => acc + i.basePrice * i.qtd, 0);
+                msg += `%0A*TOTAL GERAL:* R$${total.toFixed(2).replace(".", ",")}%0A`;
+                msg += `%0A*DADOS DE ENTREGA:*%0A`;
+                msg += `*Nome:* ${encodeURIComponent(nomeCliente)}%0A`;
+                msg += `*Telefone:* ${encodeURIComponent(telefone)}%0A`;
+                msg += `*Endereço:* ${encodeURIComponent(endereco)}%0A`;
+
+                const url = `https://wa.me/${TELEFONE_DESTINO}?text=${msg}`;
+                
+                window.open(url, "_blank");
+
+                // Limpar e resetar
+                setTimeout(() => {
+                    sacola.length = 0;
+                    atualizarSacola();
+                    VOLTAR_BTN.click();
+                    alertModal("Seu pedido foi enviado! Agora, aguarde a confirmação pelo WhatsApp.");
+                }, 500);
+            });
+
+            // --- FUNÇÃO MODAL CUSTOMIZADA ---
+            function alertModal(message) {
+                const existingModal = document.getElementById('custom-modal');
+                if (existingModal) existingModal.remove();
+
+                const modalHtml = `
+                    <div id="custom-modal" class="fixed inset-0 bg-black bg-opacity-60 z-[110] flex items-center justify-center p-4" onclick="this.remove()">
+                        <div class="bg-white p-8 rounded-xl shadow-2xl max-w-sm w-full animate-in zoom-in-50" onclick="event.stopPropagation()">
+                            <p class="text-lg font-semibold text-secondary mb-6">${message}</p>
+                            <button onclick="document.getElementById('custom-modal').remove()" class="bg-primary text-white font-bold p-2 w-full rounded-lg hover:bg-opacity-90 transition">
+                                Entendido
+                            </button>
+                        </div>
+                    </div>
+                `;
+                document.body.insertAdjacentHTML('beforeend', modalHtml);
+            }
+
+            // --- FUNÇÕES PARA PREVIEW DE IMAGENS ---
+            
+            // Função para trocar o logo
+            window.previewLogo = function(event) {
+                const file = event.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        document.getElementById('logo-img').src = e.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+            
+            // Função para trocar o banner
+            window.previewBanner = function(event) {
+                const file = event.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        // Altera o background-image do elemento #main-banner
+                        document.getElementById('main-banner').style.backgroundImage = `url('${e.target.result}')`;
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+
+            // --- INICIALIZAÇÃO ---
+            window.toggleSacola = function() {
+                if (window.innerWidth < 768) {
+                    if (sacola.length > 0) {
+                        isMobileSacolaOpen = !isMobileSacolaOpen;
+                        SAC_CONTENT_EL.classList.toggle('hidden', !isMobileSacolaOpen);
+                        SAC_CONTENT_EL.classList.toggle('block', isMobileSacolaOpen);
+                    }
+                }
+            }
+
+            atualizarSacola();
+            updateMontadorStatus(); // Inicializa o status do montador
+
+            window.addEventListener('resize', () => {
+                if (window.innerWidth >= 768) {
+                    SAC_CONTENT_EL.classList.remove('hidden');
+                    SAC_CONTENT_EL.classList.add('block');
+                } else if (sacola.length > 0 && !isMobileSacolaOpen) {
+                    SAC_CONTENT_EL.classList.add('hidden');
+                }
+            });
+
+        })();
+    </script>
+
+</body>
+</html>
+    
+  </body>
+  
+</html>
